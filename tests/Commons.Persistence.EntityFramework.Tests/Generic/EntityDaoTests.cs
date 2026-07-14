@@ -74,7 +74,8 @@ namespace Queo.Commons.Persistence.EntityFramework.Tests.Generic
             {
                 EntityDao<EntityWithStringKey, string> entityDao = new EntityDao<EntityWithStringKey, string>(context);
                 Guid nonExistentBusinessId = Guid.Empty;
-                EntityNotFoundException? entityNotFoundException = Assert.Throws<EntityNotFoundException>(() => entityDao.GetByBusinessId(nonExistentBusinessId));
+                Action action = () => { entityDao.GetByBusinessId(nonExistentBusinessId); };
+                EntityNotFoundException? entityNotFoundException = Assert.Throws<EntityNotFoundException>(action);
                 ClassicAssert.AreEqual(typeof(EntityWithStringKey), entityNotFoundException!.EntityType);
                 ClassicAssert.AreEqual(nonExistentBusinessId.ToString(), entityNotFoundException.Id);
             }
@@ -101,7 +102,9 @@ namespace Queo.Commons.Persistence.EntityFramework.Tests.Generic
             {
                 EntityDao<EntityWithStringKey, string> entityDao = new EntityDao<EntityWithStringKey, string>(context);
                 Guid nonExistentBusinessId = Guid.Empty;
-                EntityNotFoundException? entityNotFoundException = Assert.ThrowsAsync<EntityNotFoundException>(() => entityDao.GetByBusinessIdAsync(nonExistentBusinessId));
+
+                Func<Task> action = async () => { await entityDao.GetByBusinessIdAsync(nonExistentBusinessId); };
+                EntityNotFoundException? entityNotFoundException = Assert.ThrowsAsync<EntityNotFoundException>(action);
                 ClassicAssert.AreEqual(typeof(EntityWithStringKey), entityNotFoundException!.EntityType);
                 ClassicAssert.AreEqual(nonExistentBusinessId.ToString(), entityNotFoundException.Id);
             }
@@ -183,10 +186,11 @@ namespace Queo.Commons.Persistence.EntityFramework.Tests.Generic
             {
                 string notExistentKey = "NotExistentKey";
                 EntityDao<EntityWithStringKey, string> entityDao = new EntityDao<EntityWithStringKey, string>(context);
-                EntityNotFoundException? entityNotFoundException = Assert.Throws<EntityNotFoundException>(() =>
+                Action action = () =>
                 {
                     entityDao.Get(notExistentKey);
-                });
+                };
+                EntityNotFoundException? entityNotFoundException = Assert.Throws<EntityNotFoundException>(action);
                 ClassicAssert.AreEqual(typeof(EntityWithStringKey), entityNotFoundException!.EntityType);
                 ClassicAssert.AreEqual(notExistentKey, entityNotFoundException.Id);
             }
@@ -199,10 +203,11 @@ namespace Queo.Commons.Persistence.EntityFramework.Tests.Generic
             {
                 string notExistentKey = "NotExistentKey";
                 EntityDao<EntityWithStringKey, string> entityDao = new EntityDao<EntityWithStringKey, string>(context);
-                EntityNotFoundException? entityNotFoundException = Assert.ThrowsAsync<EntityNotFoundException>(() =>
+                Func<Task> func = async () =>
                 {
-                    return entityDao.GetAsync(notExistentKey);
-                });
+                    await entityDao.GetAsync(notExistentKey);
+                };
+                EntityNotFoundException? entityNotFoundException = Assert.ThrowsAsync<EntityNotFoundException>(func);
                 ClassicAssert.AreEqual(typeof(EntityWithStringKey), entityNotFoundException!.EntityType);
                 ClassicAssert.AreEqual(notExistentKey, entityNotFoundException!.Id);
             }
