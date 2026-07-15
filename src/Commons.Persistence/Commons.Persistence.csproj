@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0</TargetFrameworks>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
 	<Nullable>enable</Nullable>
-    <VersionPrefix>3.1.2</VersionPrefix>
+    <VersionPrefix>3.2.0</VersionPrefix>
     <AssemblyName>Queo.Commons.Persistence</AssemblyName>
     <RootNamespace>Queo.Commons.Persistence</RootNamespace>
     <Authors>queo/software/csharp</Authors>
@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Queo.Commons.Checks" Version="3.1.0" />
+    <PackageReference Include="Queo.Commons.Checks" Version="3.2.0" />
   </ItemGroup>
 
   <ItemGroup>
