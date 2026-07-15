@@ -5,10 +5,14 @@ $DotNetChannel = 'LTS'
 $PSScriptRoot = Split-Path $MyInvocation.MyCommand.Path -Parent
 
 [string] $DotNetVersion= ''
+[string] $DotNetAdditionalRuntimes = ''
 foreach($line in Get-Content (Join-Path $PSScriptRoot 'build/build.config'))
 {
   if ($line -like 'DOTNET_VERSION=*') {
       $DotNetVersion =$line.SubString(15)
+  }
+  if ($line -like 'DOTNET_ADDITIONAL_RUNTIMES=*') {
+      $DotNetAdditionalRuntimes = $line.SubString(27)
   }
 }
 
@@ -56,6 +60,22 @@ if($FoundDotNetCliVersion -ne $DotNetVersion) {
     Write-Verbose "Downloading .net..."
     (New-Object System.Net.WebClient).DownloadFile($DotNetInstallerUri, "$InstallPath\dotnet-install.ps1");
     & $InstallPath\dotnet-install.ps1 -Version $DotNetVersion -InstallDir $InstallPath;
+
+    # The projects also multi-target older TFMs (e.g. net8.0), but only $DotNetVersion's
+    # runtime gets installed above. Install the additional shared runtimes here so the
+    # local .dotnet folder can run those TFMs too, instead of silently missing them
+    # (the local dotnet.exe doesn't fall back to any machine-wide install once it's on PATH).
+    if (![string]::IsNullOrEmpty($DotNetAdditionalRuntimes)) {
+        foreach ($runtimeChannel in $DotNetAdditionalRuntimes.Split(',')) {
+            $runtimeChannel = $runtimeChannel.Trim()
+            if (![string]::IsNullOrEmpty($runtimeChannel)) {
+                foreach ($runtimeType in @('dotnet', 'aspnetcore')) {
+                    Write-Verbose "Downloading .NET $runtimeChannel $runtimeType runtime...";
+                    & $InstallPath\dotnet-install.ps1 -Channel $runtimeChannel -Runtime $runtimeType -InstallDir $InstallPath;
+                }
+            }
+        }
+    }
 
     Remove-PathVariable "$InstallPath"
     $env:PATH = "$InstallPath;$env:PATH"
