@@ -3,6 +3,7 @@ using System.IO;
 using Build.Common.Enums;
 
 using Cake.Common.Tools.DotNet;
+using Cake.Common.Tools.DotNet.MSBuild;
 using Cake.Frosting;
 
 namespace Build
@@ -29,7 +30,11 @@ namespace Build
                         Configuration = "Release",
                         OutputDirectory = "./.artifacts",
                         Verbosity = DotNetVerbosity.Normal,
-                        VersionSuffix = versionSuffix
+                        VersionSuffix = versionSuffix,
+                        // Every multi-targeted TFM would otherwise be built in parallel into the
+                        // same flat OutputDirectory, causing concurrent writes to the same
+                        // deps.json/dll and an intermittent "file in use" MSB4018 error.
+                        MSBuildSettings = new DotNetMSBuildSettings().WithProperty("BuildInParallel", "false")
                     });
             }
         }
