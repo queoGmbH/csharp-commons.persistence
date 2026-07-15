@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Queo.Commons.Checks" Version="3.1.0" />
+    <PackageReference Include="Queo.Commons.Checks" Version="3.2.0" />
   </ItemGroup>
 
   <ItemGroup>
